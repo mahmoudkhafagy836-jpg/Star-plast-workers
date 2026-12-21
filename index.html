@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f4c81" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>مرتبات وحضور العمالة - ستار بلاست</title>
+  <link id="pwaManifestLink" rel="manifest" href="manifest.json" />
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-dark: #093255;
+      --accent: #1d8a55;
+      --danger: #c0392b;
+      --warning: #d97706;
+      --bg: #f3f6fa;
+      --card: #ffffff;
+      --border: #d8e1eb;
+      --text: #1f2937;
+      --muted: #6b7280;
+    }
+    * { box-sizing: border-box; font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); overflow-x: hidden; }
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff; padding: 14px 16px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .brand h1 { margin: 0; font-size: 1.2rem; }
+    .brand p { margin: 3px 0 0; font-size: 0.8rem; opacity: 0.92; }
+    .header-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .cloud-status { font-size: 0.78rem; background: rgba(255,255,255,0.16); padding: 5px 9px; border-radius: 7px; }
+    .container { max-width: 1380px; margin: 14px auto; padding: 0 10px 40px; }
+    .summary-bar { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    .stat-card .label { font-size: 0.76rem; color: var(--muted); }
+    .stat-card .value { font-size: 1.1rem; font-weight: 700; margin-top: 3px; color: var(--primary); }
+    .stat-card .value.accent { color: var(--accent); }
+    .stat-card .value.danger { color: var(--danger); }
+    .stat-card .value.warn { color: var(--warning); }
+    .layout { display: grid; grid-template-columns: 290px 1fr; gap: 14px; align-items: start; }
+    @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; margin-bottom: 12px; }
+    .card h2 { margin: 0 0 10px; font-size: 1rem; color: var(--primary-dark); border-bottom: 2px solid var(--bg); padding-bottom: 6px; }
+    .btn { border: none; border-radius: 7px; padding: 7px 11px; font-size: 0.83rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-warning { background: var(--warning); color: #fff; }
+    .btn-light { background: #fff; color: var(--primary-dark); border: 1px solid var(--border); }
+    .btn-sm { padding: 5px 8px; font-size: 0.77rem; }
+    input, select, textarea { width: 100%; padding: 7px; border: 1px solid var(--border); border-radius: 6px; font-size: 0.85rem; background: #fff; }
+    .form-row { display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+    .form-row > * { flex: 1; min-width: 120px; }
+    .worker-list { max-height: 360px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+    .worker-item { border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; background: #fff; }
+    .worker-item.active { background: #e6f0fa; border-color: var(--primary); font-weight: 700; }
+    .months-bar { display: flex; flex-wrap: wrap; gap: 5px; margin: 10px 0; }
+    .month-btn { padding: 5px 9px; border-radius: 6px; border: 1px solid var(--border); background: #fff; cursor: pointer; font-size: 0.78rem; font-weight: 600; }
+    .month-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 8px; }
+    .day-head { text-align: center; font-size: 0.76rem; font-weight: 700; color: var(--primary-dark); padding: 4px; background: #eef3f8; border-radius: 6px; }
+    .day-cell {
+      border: 1px solid var(--border); border-radius: 8px; min-height: 76px; padding: 5px;
+      background: #fff; cursor: pointer; display: flex; flex-direction: column; justify-content: space-between;
+      user-select: none;
+    }
+    .day-cell.empty { background: #f8fafc; border-style: dashed; cursor: default; }
+    .day-cell .d-num { font-size: 0.78rem; font-weight: 700; color: var(--muted); }
+    .day-cell .d-tag { font-size: 0.72rem; font-weight: 700; text-align: center; padding: 2px 4px; border-radius: 5px; }
+    .st-P { background: #dcfce7; color: #166534; }
+    .st-H { background: #fef9c3; color: #854d0e; }
+    .st-A { background: #fee2e2; color: #991b1b; }
+    .st-L { background: #ffedd5; color: #9a3412; }
+    .st-D { background: #ede9fe; color: #5b21b6; }
+    .breakdown-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px; margin-top: 10px; }
+    .breakdown-box { border: 1px solid var(--border); border-radius: 8px; padding: 10px; background: #f9fbfd; }
+    .breakdown-box .t { font-size: 0.76rem; color: var(--muted); }
+    .breakdown-box .v { font-size: 1.05rem; font-weight: 700; margin-top: 2px; }
+    table.details { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.82rem; }
+    table.details th, table.details td { border: 1px solid var(--border); padding: 6px; text-align: center; }
+    table.details th { background: #eef3f8; color: var(--primary-dark); }
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 999; align-items: center; justify-content: center; padding: 12px; }
+    .modal-box { background: #fff; border-radius: 10px; max-width: 440px; width: 100%; padding: 16px; }
+    @media print { header, .sidebar, .no-print { display: none !important; } body { background: #fff; } .layout { display: block; } }
+  </style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1>ستار بلاست - مرتبات وحضور العمالة</h1>
+    <p>إدارة: م/محمود خفاجه | ت: 01013613583 - 01013004966 | ايتاى البارود _البحيرة</p>
+  </div>
+  <div class="header-actions no-print">
+    <span class="cloud-status" id="cloudStatus">حفظ تلقائي: جاهز</span>
+    <button class="btn btn-light" onclick="loadCloud(true)">🔄 مزامنة</button>
+    <button class="btn btn-light" onclick="exportJson()">⬇ تصدير</button>
+    <button class="btn btn-light" onclick="document.getElementById('importInput').click()">⬆ استيراد</button>
+    <input type="file" id="importInput" accept=".json" style="display:none" onchange="importJson(event)" />
+    <button class="btn btn-warning" onclick="window.print()">🖨 طباعة</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="summary-bar no-print">
+    <div class="stat-card"><div class="label">الراتب الأساسي للشهر</div><div class="value" id="sumBase">0.00</div></div>
+    <div class="stat-card"><div class="label">خصم الغياب (تلقائي)</div><div class="value danger" id="sumAbsence">0.00</div></div>
+    <div class="stat-card"><div class="label">إجمالي السلف</div><div class="value warn" id="sumAdvance">0.00</div></div>
+    <div class="stat-card"><div class="label">إجمالي الخصومات</div><div class="value danger" id="sumDeduction">0.00</div></div>
+    <div class="stat-card"><div class="label">الصافي المستحق آخر الشهر</div><div class="value accent" id="sumNet">0.00</div></div>
+  </div>
+
+  <div class="layout">
+    <aside class="sidebar no-print">
+      <div class="card">
+        <h2>إضافة عامل جديد</h2>
+        <div class="form-row"><input type="text" id="wName" placeholder="اسم العامل" /></div>
+        <div class="form-row"><input type="number" id="wSalary" min="0" step="1" placeholder="راتب بداية الشهر (ج.م)" /></div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;" onclick="addWorker()">+ إضافة عامل</button>
+      </div>
+      <div class="card">
+        <h2>العمالة (كل عامل مستقل)</h2>
+        <input type="text" id="wSearch" placeholder="بحث بالاسم..." oninput="renderWorkerList()" />
+        <div class="worker-list" id="workerList"></div>
+      </div>
+    </aside>
+
+    <main>
+      <div id="emptyBox" class="card" style="text-align:center;padding:28px;color:var(--muted);">أضف عاملاً أو اختره من القائمة.</div>
+      <div id="workspace" style="display:none;">
+        <div class="card">
+          <div class="form-row" style="align-items:center;justify-content:space-between;">
+            <div>
+              <h2 id="activeWorkerName" style="margin:0;border:none;padding:0;"></h2>
+              <small id="activeWorkerMeta" style="color:var(--muted);"></small>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;" class="no-print">
+              <input type="number" id="monthSalaryInput" min="0" step="1" style="width:155px;" placeholder="راتب الشهر" oninput="updateMonthSalary(this.value)" />
+              <select id="yearSelect" style="width:100px;" onchange="changeYear(this.value)"></select>
+              <button class="btn btn-accent btn-sm" onclick="shareWhatsApp()">💬 واتساب</button>
+              <button class="btn btn-danger btn-sm" onclick="deleteWorker()">حذف العامل</button>
+            </div>
+          </div>
+
+          <div class="months-bar no-print" id="monthsBar"></div>
+
+          <div class="calendar-grid" id="calendarGrid"></div>
+
+          <div class="breakdown-grid">
+            <div class="breakdown-box"><div class="t">أيام الحضور</div><div class="v" id="bPresent">0</div></div>
+            <div class="breakdown-box"><div class="t">أيام الغياب (خصم تلقائي)</div><div class="v" style="color:var(--danger)" id="bAbsent">0</div></div>
+            <div class="breakdown-box"><div class="t">السلف المصروفة</div><div class="v" style="color:var(--warning)" id="bAdv">0.00</div></div>
+            <div class="breakdown-box"><div class="t">الخصومات المباشرة</div><div class="v" style="color:var(--danger)" id="bDed">0.00</div></div>
+            <div class="breakdown-box"><div class="t">الصافي النهائي</div><div class="v" style="color:var(--accent)" id="bNet">0.00</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>تفسير بنود الشهر (غياب / سلفة / خصم)</h2>
+          <div style="overflow-x:auto;">
+            <table class="details">
+              <thead>
+                <tr>
+                  <th>اليوم</th>
+                  <th>النوع</th>
+                  <th>المبلغ / الأثر</th>
+                  <th>السبب / التفسير</th>
+                </tr>
+              </thead>
+              <tbody id="detailsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="dayModal">
+  <div class="modal-box">
+    <h3 id="dayModalTitle" style="margin:0 0 10px;">تعديل يوم</h3>
+    <div class="form-row">
+      <select id="dayStatus">
+        <option value="P">حضور كامل</option>
+        <option value="H">نصف يوم (خصم 0.5 يوم)</option>
+        <option value="A">غياب (خصم يوم كامل تلقائي)</option>
+        <option value="L">سلفة (تُخصم من المرتب)</option>
+        <option value="D">خصم / جزاء (يُخصم من المرتب)</option>
+      </select>
+    </div>
+    <div class="form-row">
+      <input type="number" id="dayAmount" min="0" step="0.5" placeholder="مبلغ السلفة أو الخصم (اختياري)" />
+    </div>
+    <div class="form-row">
+      <input type="text" id="dayNote" placeholder="السبب (مثال: سلفة نقدية، تأخير، كسر خامات...)" />
+    </div>
+    <div style="display:flex;gap:8px;justify-content:space-between;margin-top:10px;">
+      <button class="btn btn-danger btn-sm" onclick="clearDay()">مسح اليوم</button>
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-light btn-sm" onclick="closeDayModal()">إلغاء</button>
+        <button class="btn btn-accent btn-sm" onclick="saveDay()">حفظ تلقائي</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = "star_plast_payroll_v1";
+  const FIREBASE_URL = "https://star-plast-default-rtdb.firebaseio.com/star_plast_attendance";
+  const MONTHS = ["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];
+  const DAYS_AR = ["الأحد","الإثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+
+  let state = loadState();
+  let selectedWorkerId = state.workers[0]?.id || null;
+  let currentYear = new Date().getFullYear();
+  let currentMonth = new Date().getMonth();
+  let editingKey = null;
+  let syncTimer = null;
+
+  function loadState() {
+    try {
+      const d = JSON.parse(localStorage.getItem(STORAGE_KEY));
+      if (d && Array.isArray(d.workers)) return d;
+    } catch (_) {}
+    return { workers: [] };
+  }
+
+  function autoSave() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    document.getElementById("cloudStatus").textContent = "حفظ تلقائي: جاري المزامنة...";
+    clearTimeout(syncTimer);
+    syncTimer = setTimeout(async () => {
+      try {
+        const res = await fetch(`${FIREBASE_URL}.json`, { method: "PUT", body: JSON.stringify(state) });
+        document.getElementById("cloudStatus").textContent = res.ok ? "حفظ تلقائي: متزامن ✓" : "حفظ محلي فقط";
+      } catch (_) {
+        document.getElementById("cloudStatus").textContent = "حفظ محلي (بدون نت)";
+      }
+    }, 1200);
+  }
+
+  async function loadCloud(showAlert = false) {
+    try {
+      const res = await fetch(`${FIREBASE_URL}.json`);
+      const d = await res.json();
+      if (d && Array.isArray(d.workers)) {
+        state = d;
+        selectedWorkerId = state.workers[0]?.id || null;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        renderAll();
+        document.getElementById("cloudStatus").textContent = "حفظ تلقائي: متزامن ✓";
+        if (showAlert) alert("تمت المزامنة من السحابة.");
+      }
+    } catch (_) {
+      if (showAlert) alert("تعذر الاتصال بالسحابة.");
+    }
+  }
+
+  function monthKey() {
+    return `${currentYear}-${String(currentMonth + 1).padStart(2, "0")}`;
+  }
+
+  function getMonthSalary(w) {
+    w.salaries = w.salaries || {};
+    return Number(w.salaries[monthKey()] ?? w.defaultSalary ?? 0);
+  }
+
+  function updateMonthSalary(val) {
+    const w = state.workers.find(x => x.id === selectedWorkerId);
+    if (!w) return;
+    w.salaries = w.salaries || {};
+    w.salaries[monthKey()] = Number(val) || 0;
+    autoSave();
+    renderSummaryOnly(w);
+    renderWorkerList();
+  }
+
+  function addWorker() {
+    const name = document.getElementById("wName").value.trim();
+    const salary = Number(document.getElementById("wSalary").value) || 0;
+    if (!name) return alert("اكتب اسم العامل.");
+    const mk = monthKey();
+    const w = { id: Date.now().toString(), name, defaultSalary: salary, salaries: { [mk]: salary }, days: {} };
+    state.workers.unshift(w);
+    selectedWorkerId = w.id;
+    document.getElementById("wName").value = "";
+    document.getElementById("wSalary").value = "";
+    autoSave();
+    renderAll();
+  }
+
+  function deleteWorker() {
+    const w = state.workers.find(x => x.id === selectedWorkerId);
+    if (!w || !confirm(`حذف العامل "${w.name}"؟`)) return;
+    state.workers = state.workers.filter(x => x.id !== selectedWorkerId);
+    selectedWorkerId = state.workers[0]?.id || null;
+    autoSave();
+    renderAll();
+  }
+
+  function calcMonthBreakdown(w) {
+    const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+    const baseSalary = getMonthSalary(w);
+    const dayRate = daysInMonth ? baseSalary / daysInMonth : 0;
+    const prefix = monthKey() + "-";
+
+    let presentUnits = 0, absentUnits = 0, advances = 0, deductions = 0;
+    const rows = [];
+
+    Object.entries(w.days || {}).sort().forEach(([k, v]) => {
+      if (!k.startsWith(prefix)) return;
+      const st = v.status || "P";
+      const amt = Number(v.amount) || 0;
+      if (st === "P") { presentUnits += 1; }
+      else if (st === "H") {
+        presentUnits += 0.5;
+        absentUnits += 0.5;
+        rows.push({ day: k, label: "نصف يوم", impact: -(dayRate * 0.5), note: v.note || "خصم نصف يوم غياب تلقائي" });
+      } else if (st === "A") {
+        absentUnits += 1;
+        rows.push({ day: k, label: "غياب", impact: -dayRate, note: v.note || "خصم يوم غياب تلقائي" });
+      }
+      if (amt > 0 && st === "L") {
+        advances += amt;
+        rows.push({ day: k, label: "سلفة", impact: -amt, note: v.note || "سلفة منصرفة" });
+      } else if (amt > 0 && st === "D") {
+        deductions += amt;
+        rows.push({ day: k, label: "خصم / جزاء", impact: -amt, note: v.note || "خصم مباشر" });
+      } else if (amt > 0) {
+        deductions += amt;
+        rows.push({ day: k, label: "خصم إضافي", impact: -amt, note: v.note || "خصم على اليوم" });
+      }
+    });
+
+    const absenceDeduction = absentUnits * dayRate;
+    const net = baseSalary - absenceDeduction - advances - deductions;
+    return { baseSalary, presentUnits, absentUnits, absenceDeduction, advances, deductions, net, rows };
+  }
+
+  function shareWhatsApp() {
+    const w = state.workers.find(x => x.id === selectedWorkerId);
+    if (!w) return;
+    const b = calcMonthBreakdown(w);
+    const lines = [
+      `*ستار بلاست لصناعات التعبئه والتغليف*`,
+      `كشف راتب: *${w.name}* (${MONTHS[currentMonth]} ${currentYear})`,
+      `الراتب الأساسي: ${b.baseSalary.toFixed(2)} ج.م`,
+      `أيام الحضور: ${b.presentUnits}`,
+      `خصم الغياب (${b.absentUnits} يوم): -${b.absenceDeduction.toFixed(2)} ج.م`,
+      `إجمالي السلف: -${b.advances.toFixed(2)} ج.م`,
+      `إجمالي الخصومات: -${b.deductions.toFixed(2)} ج.م`,
+      `*الصافي المستحق: ${b.net.toFixed(2)} ج.م*`
+    ];
+    if (b.rows.length) {
+      lines.push(`--- التفاصيل ---`);
+      b.rows.forEach(r => lines.push(`• ${r.day} (${r.label}): ${r.impact.toFixed(2)} - ${r.note}`));
+    }
+    const url = `https://wa.me/?text=${encodeURIComponent(lines.join("\n"))}`;
+    window.open(url, "_blank");
+  }
+
+  function openDayModal(key) {
+    const w = state.workers.find(x => x.id === selectedWorkerId);
+    if (!w) return;
+    editingKey = key;
+    const rec = (w.days || {})[key] || { status: "P", amount: "", note: "" };
+    document.getElementById("dayModalTitle").textContent = `تسجيل يوم ${key} — ${w.name}`;
+    document.getElementById("dayStatus").value = rec.status || "P";
+    document.getElementById("dayAmount").value = rec.amount || "";
+    document.getElementById("dayNote").value = rec.note || "";
+    document.getElementById("dayModal").style.display = "flex";
+  }
+
+  function closeDayModal() {
+    document.getElementById("dayModal").style.display = "none";
+    editingKey = null;
+  }
+
+  function saveDay() {
+    const w = state.workers.find(x => x.id === selectedWorkerId);
+    if (!w || !editingKey) return;
+    w.days = w.days || {};
+    w.days[editingKey] = {
+      status: document.getElementById("dayStatus").value,
+      amount: Number(document.getElementById("dayAmount").value) || 0,
+      note: document.getElementById("dayNote").value.trim()
+    };
+    autoSave();
+    closeDayModal();
+    renderAll();
+  }
+
+  function clearDay() {
+    const w = state.workers.find(x => x.id === selectedWorkerId);
+    if (!w || !editingKey) return;
+    delete w.days[editingKey];
+    autoSave();
+    closeDayModal();
+    renderAll();
+  }
+
+  function renderYearSelect() {
+    const sel = document.getElementById("yearSelect");
+    const ys = [currentYear - 1, currentYear, currentYear + 1];
+    sel.innerHTML = ys.map(y => `<option value="${y}" ${y === currentYear ? "selected" : ""}>${y}</option>`).join("");
+  }
+
+  function changeYear(y) { currentYear = Number(y); renderAll(); }
+
+  function renderMonthsBar() {
+    document.getElementById("monthsBar").innerHTML = MONTHS.map((m, i) =>
+      `<button class="month-btn ${i === currentMonth ? "active" : ""}" onclick="currentMonth=${i};renderAll();">${m}</button>`
+    ).join("");
+  }
+
+  function renderWorkerList() {
+    const q = document.getElementById("wSearch").value.trim().toLowerCase();
+    const rows = state.workers.filter(w => w.name.toLowerCase().includes(q));
+    document.getElementById("workerList").innerHTML = rows.length ? rows.map(w => {
+      const b = calcMonthBreakdown(w);
+      return `<div class="worker-item ${w.id === selectedWorkerId ? "active" : ""}" onclick="selectedWorkerId='${w.id}';renderAll();">
+        <span>${w.name}</span><span style="color:var(--accent);">${b.net.toFixed(0)} ج.م</span>
+      </div>`;
+    }).join("") : `<div style="text-align:center;color:var(--muted);padding:12px;">لا يوجد عمالة</div>`;
+  }
+
+  function renderSummaryOnly(w) {
+    const b = calcMonthBreakdown(w);
+    document.getElementById("sumBase").textContent = b.baseSalary.toFixed(2);
+    document.getElementById("sumAbsence").textContent = b.absenceDeduction.toFixed(2);
+    document.getElementById("sumAdvance").textContent = b.advances.toFixed(2);
+    document.getElementById("sumDeduction").textContent = b.deductions.toFixed(2);
+    document.getElementById("sumNet").textContent = b.net.toFixed(2);
+
+    document.getElementById("bPresent").textContent = b.presentUnits;
+    document.getElementById("bAbsent").textContent = b.absentUnits;
+    document.getElementById("bAdv").textContent = b.advances.toFixed(2);
+    document.getElementById("bDed").textContent = b.deductions.toFixed(2);
+    document.getElementById("bNet").textContent = b.net.toFixed(2);
+
+    document.getElementById("detailsBody").innerHTML = b.rows.length ? b.rows.map(r => `
+      <tr>
+        <td>${r.day}</td>
+        <td>${r.label}</td>
+        <td style="color:var(--danger);font-weight:700;">${r.impact.toFixed(2)}</td>
+        <td style="text-align:right;">${r.note}</td>
+      </tr>
+    `).join("") : `<tr><td colspan="4" style="color:var(--muted);">لا توجد خصومات أو سلف مسجلة في هذا الشهر.</td></tr>`;
+  }
+
+  function renderCalendar(w) {
+    const grid = document.getElementById("calendarGrid");
+    grid.innerHTML = DAYS_AR.map(d => `<div class="day-head">${d}</div>`).join("");
+    const first = new Date(currentYear, currentMonth, 1).getDay();
+    const totalDays = new Date(currentYear, currentMonth + 1, 0).getDate();
+    for (let i = 0; i < first; i++) grid.innerHTML += `<div class="day-cell empty"></div>`;
+    const mapSt = { P: "حضور", H: "نصف يوم", A: "غياب", L: "سلفة", D: "خصم" };
+    for (let d = 1; d <= totalDays; d++) {
+      const key = `${monthKey()}-${String(d).padStart(2, "0")}`;
+      const rec = (w.days || {})[key];
+      const st = rec?.status || "";
+      const amt = Number(rec?.amount) || 0;
+      const cell = document.createElement("div");
+      cell.className = "day-cell";
+      cell.onclick = () => openDayModal(key);
+      cell.innerHTML = `
+        <div class="d-num">${d}</div>
+        ${st ? `<div class="d-tag st-${st}">${mapSt[st]}${amt ? ` ${amt}` : ""}</div>` : `<div style="font-size:0.7rem;color:#cbd5e1;text-align:center;">اضغط</div>`}
+      `;
+      grid.appendChild(cell);
+    }
+  }
+
+  function renderAll() {
+    renderYearSelect();
+    renderMonthsBar();
+    renderWorkerList();
+    const w = state.workers.find(x => x.id === selectedWorkerId);
+    if (!w) {
+      document.getElementById("emptyBox").style.display = "block";
+      document.getElementById("workspace").style.display = "none";
+      return;
+    }
+    document.getElementById("emptyBox").style.display = "none";
+    document.getElementById("workspace").style.display = "block";
+    document.getElementById("activeWorkerName").textContent = w.name;
+    document.getElementById("activeWorkerMeta").textContent = `${MONTHS[currentMonth]} ${currentYear} — راتب بداية الشهر`;
+    document.getElementById("monthSalaryInput").value = getMonthSalary(w);
+    renderCalendar(w);
+    renderSummaryOnly(w);
+  }
+
+  function exportJson() {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: "application/json" }));
+    a.download = `star_plast_payroll_${monthKey()}.json`;
+    a.click();
+  }
+
+  function importJson(e) {
+    const f = e.target.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const d = JSON.parse(r.result);
+        if (Array.isArray(d.workers)) { state = d; selectedWorkerId = state.workers[0]?.id || null; autoSave(); renderAll(); }
+      } catch (_) { alert("ملف غير صالح"); }
+    };
+    r.readAsText(f);
+  }
+
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("./sw.js", { scope: "./" }).catch(() => {});
+  renderAll();
+  if (navigator.onLine) loadCloud(false);
+</script>
+</body>
+</html>
